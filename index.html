@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#6750A4">
+  <title>Калькулятор</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Google Sans', 'Roboto', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    :root {
+      --md-primary: #6750A4;
+      --md-on-primary: #FFFFFF;
+      --md-primary-container: #EADDFF;
+      --md-on-primary-container: #21005D;
+      --md-secondary-container: #E8DEF8;
+      --md-on-secondary-container: #1D192B;
+      --md-tertiary-container: #FFD8E4;
+      --md-on-tertiary-container: #31111D;
+      --md-surface: #FEF7FF;
+      --md-on-surface: #1D1B20;
+      --md-surface-container: #F3EDF7;
+      --md-surface-container-high: #ECE6F0;
+      --md-surface-container-highest: #E6E0E9;
+      --md-on-surface-variant: #49454F;
+      --md-outline-variant: #CAC4D0;
+      --md-error-container: #F9DEDC;
+      --md-on-error-container: #410E0B;
+      --md-shadow: rgba(0, 0, 0, 0.15);
+      --md-inverse-surface: #322F35;
+      --md-inverse-on-surface: #F5EFF7;
+      --md-state-hover: rgba(103, 80, 164, 0.08);
+      --md-state-press: rgba(103, 80, 164, 0.12);
+    }
+
+    [data-theme="dark"] {
+      --md-primary: #D0BCFF;
+      --md-on-primary: #381E72;
+      --md-primary-container: #4F378B;
+      --md-on-primary-container: #EADDFF;
+      --md-secondary-container: #4A4458;
+      --md-on-secondary-container: #E8DEF8;
+      --md-tertiary-container: #633B48;
+      --md-on-tertiary-container: #FFD8E4;
+      --md-surface: #141218;
+      --md-on-surface: #E6E0E9;
+      --md-surface-container: #211F26;
+      --md-surface-container-high: #2B2930;
+      --md-surface-container-highest: #36343B;
+      --md-on-surface-variant: #CAC4D0;
+      --md-outline-variant: #49454F;
+      --md-error-container: #8C1D18;
+      --md-on-error-container: #F9DEDC;
+      --md-shadow: rgba(0, 0, 0, 0.4);
+      --md-inverse-surface: #E6E0E9;
+      --md-inverse-on-surface: #322F35;
+      --md-state-hover: rgba(208, 188, 255, 0.08);
+      --md-state-press: rgba(208, 188, 255, 0.12);
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--md-surface);
+      color: var(--md-on-surface);
+      transition: background 0.4s cubic-bezier(0.2, 0, 0, 1),
+                  color 0.4s cubic-bezier(0.2, 0, 0, 1);
+      overflow: hidden;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      min-height: 100dvh;
+    }
+
+    .app {
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      background: var(--md-surface);
+      transition: background 0.4s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    @media (min-width: 600px) {
+      body {
+        align-items: center;
+        justify-content: center;
+        background: var(--md-surface-container);
+      }
+      .app {
+        width: 420px;
+        height: 100dvh;
+        max-height: 860px;
+        border-radius: 32px;
+        box-shadow: 0 8px 40px var(--md-shadow);
+        overflow: hidden;
+      }
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 8px 8px 4px;
+      padding-top: max(8px, env(safe-area-inset-top));
+      background: var(--md-surface);
+      transition: background 0.4s;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 2;
+      gap: 4px;
+    }
+
+    .top-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .top-bar-title {
+      font-size: 22px;
+      font-weight: 400;
+      color: var(--md-on-surface);
+      letter-spacing: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: color 0.4s;
+    }
+
+    .top-bar-actions { display: flex; gap: 0; flex-shrink: 0; }
+
+    .icon-btn {
+      width: 48px;
+      height: 48px;
+      border: none;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--md-on-surface-variant);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.25s cubic-bezier(0.2, 0, 0, 1),
+                  color 0.25s,
+                  transform 0.15s cubic-bezier(0.2, 0, 0, 1);
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .icon-btn:hover { background: var(--md-surface-container-high); }
+    .icon-btn:active { transform: scale(0.9); background: var(--md-surface-container-highest); }
+    .icon-btn svg {
+      width: 24px;
+      height: 24px;
+      fill: currentColor;
+      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .icon-btn:active svg { transform: scale(0.85); }
+
+    #themeIcon.spin { animation: icon-spin 0.5s cubic-bezier(0.4, 0, 0.2, 1); }
+    @keyframes icon-spin {
+      from { transform: rotate(0deg) scale(0.6); opacity: 0.4; }
+      to   { transform: rotate(360deg) scale(1); opacity: 1; }
+    }
+
+    .screens {
+      flex: 1;
+      position: relative;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .screen {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateX(24px);
+      transition: opacity 0.28s cubic-bezier(0.2, 0, 0, 1),
+                  transform 0.28s cubic-bezier(0.2, 0, 0, 1),
+                  visibility 0.28s;
+      min-height: 0;
+    }
+
+    .screen.active {
+      opacity: 1;
+      visibility: visible;
+      transform: translateX(0);
+    }
+
+    .screen.prev {
+      transform: translateX(-24px);
+    }
+
+    #screen-calc .display {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: flex-end;
+      padding: 8px 24px 4px;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    #screen-calc .expression {
+      font-size: 24px;
+      color: var(--md-on-surface-variant);
+      min-height: 32px;
+      max-width: 100%;
+      text-align: right;
+      word-break: break-all;
+      line-height: 1.2;
+      opacity: 0.7;
+      transition: color 0.4s, opacity 0.3s;
+      overflow: hidden;
+    }
+
+    #screen-calc .result {
+      font-size: 88px;
+      font-weight: 400;
+      color: var(--md-on-surface);
+      line-height: 1.05;
+      text-align: right;
+      white-space: nowrap;
+      transition: color 0.4s,
+                  font-size 0.22s cubic-bezier(0.2, 0, 0, 1),
+                  transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+      max-width: 100%;
+      overflow: hidden;
+      will-change: transform, font-size;
+      transform-origin: right bottom;
+    }
+
+    .result.pop { animation: result-pop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    @keyframes result-pop {
+      0%   { transform: scale(0.92); opacity: 0.85; }
+      60%  { transform: scale(1.03); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .result.tick { animation: result-tick 0.18s cubic-bezier(0.2, 0, 0, 1); }
+    @keyframes result-tick {
+      0%   { transform: translateY(0) scale(1); }
+      50%  { transform: translateY(-2px) scale(1.015); }
+      100% { transform: translateY(0) scale(1); }
+    }
+
+    .result .digit-new {
+      display: inline-block;
+      animation: digit-in 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transform-origin: bottom center;
+    }
+    @keyframes digit-in {
+      0%   { opacity: 0; transform: translateY(10px) scale(0.7); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .sci-panel {
+      flex-shrink: 0;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      padding: 0 12px;
+      background: var(--md-surface);
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      transition: max-height 0.3s cubic-bezier(0.2, 0, 0, 1),
+                  opacity 0.25s,
+                  padding 0.3s cubic-bezier(0.2, 0, 0, 1),
+                  background 0.4s;
+    }
+
+    .sci-panel.open {
+      max-height: 150px;
+      opacity: 1;
+      padding: 6px 12px 4px;
+    }
+
+    .sci-key {
+      height: 40px;
+      border: none;
+      border-radius: 14px;
+      background: var(--md-surface-container-high);
+      color: var(--md-on-surface);
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s, transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1);
+      user-select: none;
+    }
+    .sci-key:hover { background: var(--md-surface-container-highest); }
+    .sci-key:active { transform: scale(0.9); }
+
+    .keypad {
+      flex-shrink: 0;
+      padding: 8px 12px;
+      padding-bottom: max(8px, env(safe-area-inset-bottom));
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      background: var(--md-surface);
+      transition: background 0.4s;
+      position: relative;
+      z-index: 2;
+    }
+
+    .key {
+      height: clamp(50px, 10.5vh, 72px);
+      border: none;
+      border-radius: 28px;
+      font-size: clamp(19px, 5.2vw, 25px);
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s cubic-bezier(0.2, 0, 0, 1),
+                  transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  color 0.2s;
+      position: relative;
+      overflow: hidden;
+      user-select: none;
+      will-change: transform;
+    }
+
+    .key:active { transform: scale(0.93); }
+
+    .key:focus-visible {
+      outline: 2px solid var(--md-primary);
+      outline-offset: 2px;
+    }
+
+    .key-num { background: var(--md-surface-container-high); color: var(--md-on-surface); }
+    .key-num:hover { background: var(--md-surface-container-highest); }
+
+    .key-op { background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
+    .key-op:hover { filter: brightness(0.96); }
+
+    .key-equals { background: var(--md-primary); color: var(--md-on-primary); }
+    .key-equals:hover { filter: brightness(1.08); }
+
+    .key-clear { background: var(--md-tertiary-container); color: var(--md-on-tertiary-container); }
+    .key-clear:hover { filter: brightness(0.95); }
+
+    .key-delete { background: var(--md-error-container); color: var(--md-on-error-container); }
+    .key-delete:hover { filter: brightness(0.93); }
+
+    .key-zero { grid-column: span 2; }
+
+    .key.pressed { animation: key-press 0.16s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    @keyframes key-press {
+      0%   { transform: scale(1); }
+      40%  { transform: scale(0.9); }
+      100% { transform: scale(1); }
+    }
+
+    .ripple {
+      position: absolute;
+      border-radius: 50%;
+      transform: scale(0);
+      animation: ripple-anim 0.55s cubic-bezier(0.2, 0, 0, 1);
+      background: rgba(255, 255, 255, 0.35);
+      pointer-events: none;
+    }
+    [data-theme="dark"] .ripple { background: rgba(255, 255, 255, 0.18); }
+
+    @keyframes ripple-anim {
+      to { transform: scale(4); opacity: 0; }
+    }
+
+    .page-scroll {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 8px 16px 16px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .section-card {
+      background: var(--md-surface-container);
+      border-radius: 24px;
+      padding: 16px;
+      margin-bottom: 12px;
+      transition: background 0.4s;
+    }
+
+    .section-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--md-on-surface-variant);
+      margin-bottom: 8px;
+      letter-spacing: 0.3px;
+      text-transform: uppercase;
+      transition: color 0.4s;
+    }
+
+    .chips {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .chip {
+      border: none;
+      padding: 8px 16px;
+      border-radius: 20px;
+      background: var(--md-surface-container-high);
+      color: var(--md-on-surface-variant);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s, transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1);
+      font-family: inherit;
+      white-space: nowrap;
+    }
+    .chip:hover { background: var(--md-surface-container-highest); }
+    .chip:active { transform: scale(0.95); }
+    .chip.active {
+      background: var(--md-secondary-container);
+      color: var(--md-on-secondary-container);
+    }
+
+    .field-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .field-label {
+      font-size: 13px;
+      color: var(--md-on-surface-variant);
+      font-weight: 500;
+      transition: color 0.4s;
+    }
+
+    .field-input-wrap {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .field-input {
+      flex: 1;
+      min-width: 0;
+      border: 1.5px solid var(--md-outline-variant);
+      background: var(--md-surface);
+      color: var(--md-on-surface);
+      border-radius: 16px;
+      padding: 12px 16px;
+      font-size: 20px;
+      font-weight: 400;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s, background 0.4s, color 0.4s;
+    }
+    .field-input:focus {
+      border-color: var(--md-primary);
+      border-width: 2px;
+      padding: 11.5px 15.5px;
+    }
+
+    .unit-select {
+      border: 1.5px solid var(--md-outline-variant);
+      background: var(--md-surface-container-high);
+      color: var(--md-on-surface);
+      border-radius: 16px;
+      padding: 0 12px;
+      font-size: 15px;
+      font-weight: 500;
+      font-family: inherit;
+      outline: none;
+      cursor: pointer;
+      transition: background 0.2s, color 0.4s, border-color 0.2s;
+      min-width: 88px;
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2349454F'><path d='M7 10l5 5 5-5z'/></svg>");
+      background-repeat: no-repeat;
+      background-position: right 6px center;
+      padding-right: 28px;
+    }
+    [data-theme="dark"] .unit-select {
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23CAC4D0'><path d='M7 10l5 5 5-5z'/></svg>");
+    }
+
+    .swap-btn {
+      align-self: center;
+      width: 44px;
+      height: 44px;
+      border: none;
+      border-radius: 50%;
+      background: var(--md-secondary-container);
+      color: var(--md-on-secondary-container);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s, transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      margin: 0 auto;
+    }
+    .swap-btn:hover { filter: brightness(0.95); }
+    .swap-btn:active { transform: rotate(180deg) scale(0.9); }
+    .swap-btn svg { width: 22px; height: 22px; fill: currentColor; }
+
+    .convert-result {
+      background: var(--md-primary-container);
+      color: var(--md-on-primary-container);
+      border-radius: 20px;
+      padding: 16px;
+      font-size: 15px;
+      font-weight: 500;
+      text-align: center;
+      transition: background 0.4s, color 0.4s;
+      word-break: break-word;
+      line-height: 1.4;
+    }
+    .convert-result .big {
+      display: block;
+      font-size: 26px;
+      font-weight: 500;
+      margin-top: 4px;
+    }
+
+    .rate-status {
+      font-size: 13px;
+      color: var(--md-on-surface-variant);
+      padding: 0 4px 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: color 0.4s;
+    }
+    .rate-status .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #2E7D32;
+    }
+    .rate-status.offline .dot { background: #E65100; }
+    .rate-status .refresh-btn {
+      border: none;
+      background: transparent;
+      color: var(--md-primary);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 4px 8px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.2s;
+    }
+    .rate-status .refresh-btn:hover { background: var(--md-surface-container-high); }
+    .rate-status .refresh-btn:disabled { opacity: 0.5; cursor: default; }
+
+    .currency-pair {
+      background: var(--md-surface-container);
+      border-radius: 24px;
+      padding: 16px;
+      margin-bottom: 12px;
+      transition: background 0.4s;
+    }
+
+    .rates-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .rate-card {
+      background: var(--md-surface-container);
+      border-radius: 20px;
+      padding: 12px 14px;
+      transition: background 0.4s, transform 0.15s;
+    }
+    .rate-card:active { transform: scale(0.97); }
+    .rate-card-code {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--md-on-surface-variant);
+      transition: color 0.4s;
+    }
+    .rate-card-value {
+      font-size: 20px;
+      font-weight: 500;
+      color: var(--md-on-surface);
+      margin-top: 2px;
+      transition: color 0.4s;
+    }
+    .rate-card-name {
+      font-size: 11px;
+      color: var(--md-on-surface-variant);
+      margin-top: 2px;
+      transition: color 0.4s;
+    }
+
+    .bottom-nav {
+      flex-shrink: 0;
+      display: flex;
+      background: var(--md-surface-container);
+      padding: 8px 8px;
+      padding-bottom: max(8px, env(safe-area-inset-bottom));
+      transition: background 0.4s;
+      z-index: 2;
+    }
+
+    .nav-item {
+      flex: 1;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 6px 4px;
+      border-radius: 16px;
+      color: var(--md-on-surface-variant);
+      font-family: inherit;
+      transition: color 0.3s, background 0.25s;
+      position: relative;
+      min-width: 0;
+    }
+
+    .nav-item:hover { background: var(--md-state-hover); }
+
+    .nav-item .nav-icon-wrap {
+      position: relative;
+      width: 64px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 16px;
+      transition: background 0.3s cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    .nav-item.active .nav-icon-wrap {
+      background: var(--md-secondary-container);
+    }
+
+    .nav-item svg {
+      width: 24px;
+      height: 24px;
+      fill: currentColor;
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .nav-item.active svg { transform: scale(1.05); }
+
+    .nav-item.active { color: var(--md-on-surface); }
+    .nav-item.active .nav-icon-wrap { color: var(--md-on-secondary-container); }
+
+    .nav-label {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .nav-item.active .nav-label { color: var(--md-on-surface); }
+
+    .scrim {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.4);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s cubic-bezier(0.2, 0, 0, 1);
+      z-index: 100;
+    }
+    .scrim.visible {
+      opacity: 1;
+      pointer-events: auto;
+      backdrop-filter: blur(2px);
+    }
+
+    .bottom-sheet {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 101;
+      background: var(--md-surface-container-high);
+      color: var(--md-on-surface);
+      border-radius: 28px 28px 0 0;
+      box-shadow: 0 -4px 24px var(--md-shadow);
+      transform: translateY(100%);
+      transition: transform 0.38s cubic-bezier(0.2, 0, 0, 1),
+                  background 0.4s;
+      display: flex;
+      flex-direction: column;
+      max-height: 70dvh;
+      min-height: 200px;
+      padding-bottom: max(16px, env(safe-area-inset-bottom));
+    }
+    .bottom-sheet.open { transform: translate
+      <script>
+    (function () {
+      const HISTORY_KEY = 'calc-history';
+      const RATES_KEY = 'calc-rates';
+      const THEME_KEY = 'calc-theme';
+
+      function vibrate() {
+        if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+          try { navigator.vibrate(10); } catch (e) {}
+        }
+      }
+
+      function formatNumber(numStr) {
+        if (numStr === 'Ошибка') return numStr;
+        if (numStr.includes('.')) {
+          let [intPart, decPart] = numStr.split('.');
+          decPart = decPart.replace(/0+$/, '');
+          if (decPart === '') return intPart;
+          return intPart + '.' + decPart;
+        }
+        return numStr;
+      }
+
+      const themeToggle = document.getElementById('themeToggle');
+      const themeIcon = document.getElementById('themeIcon');
+
+      function setTheme(t, animateIcon) {
+        document.documentElement.setAttribute('data-theme', t);
+        localStorage.setItem(THEME_KEY, t);
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', t === 'dark' ? '#141218' : '#6750A4');
+        if (t === 'dark') {
+          themeIcon.innerHTML = '<path d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2v-2H2v2zm18 0h2v-2h-2v2zM11 2h2v2h-2V2zm0 18h2v2h-2v-2zM4.22 5.64l1.42-1.42 1.41 1.41-1.42 1.42-1.41-1.41zm12.72 12.72l1.41-1.41 1.42 1.42-1.41 1.41-1.42-1.42zM19.78 5.64l-1.41 1.41-1.42-1.42 1.41-1.41 1.42 1.42zM5.64 18.36l1.41 1.41-1.42 1.42-1.41-1.42 1.42-1.41z"/>';
+        } else {
+          themeIcon.innerHTML = '<path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/>';
+        }
+        if (animateIcon) {
+          themeIcon.classList.remove('spin');
+          void themeIcon.offsetWidth;
+          themeIcon.classList.add('spin');
+          setTimeout(() => themeIcon.classList.remove('spin'), 520);
+        }
+      }
+
+      const savedTheme = localStorage.getItem(THEME_KEY);
+      if (savedTheme) setTheme(savedTheme, false);
+      else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) setTheme('dark', false);
+      else setTheme('light', false);
+
+      themeToggle.addEventListener('click', () => {
+        vibrate();
+        const cur = document.documentElement.getAttribute('data-theme');
+        setTheme(cur === 'dark' ? 'light' : 'dark', true);
+      });
+
+      const screens = {
+        calc: document.getElementById('screen-calc'),
+        conv: document.getElementById('screen-conv'),
+        curr: document.getElementById('screen-curr')
+      };
+      const titles = { calc: 'Калькулятор', conv: 'Конвертер', curr: 'Курс валют' };
+      const screenTitle = document.getElementById('screenTitle');
+      const navItems = document.querySelectorAll('.nav-item');
+      let currentScreen = 'calc';
+
+      function switchScreen(name) {
+        if (name === currentScreen || !screens[name]) return;
+        vibrate();
+        const oldEl = screens[currentScreen];
+        const newEl = screens[name];
+        const order = ['calc', 'conv', 'curr'];
+        const fromIdx = order.indexOf(currentScreen);
+        const toIdx = order.indexOf(name);
+
+        oldEl.classList.remove('active');
+        oldEl.classList.toggle('prev', toIdx > fromIdx);
+        newEl.classList.remove('prev');
+        newEl.classList.remove('active');
+        void newEl.offsetWidth;
+        newEl.classList.add('active');
+
+        currentScreen = name;
+        screenTitle.textContent = titles[name];
+        navItems.forEach(n => n.classList.toggle('active', n.dataset.screen === name));
+
+        const histBtn = document.getElementById('historyBtn');
+        const sciBtn = document.getElementById('sciToggleBtn');
+        if (name === 'calc') {
+          histBtn.style.display = '';
+          sciBtn.style.display = '';
+        } else {
+          histBtn.style.display = 'none';
+          sciBtn.style.display = 'none';
+        }
+      }
+
+      navItems.forEach(n => n.addEventListener('click', () => switchScreen(n.dataset.screen)));
+
+      let currentInput = '0';
+      let previousValue = null;
+      let operator = null;
+      let shouldResetDisplay = false;
+      let lastExpression = '';
+      let history = [];
+
+      const resultEl = document.getElementById('result');
+      const expressionEl = document.getElementById('expression');
+      const keypad = document.getElementById('keypad');
+      const sciPanel = document.getElementById('sciPanel');
+      const sciToggleBtn = document.getElementById('sciToggleBtn');
+
+      function fitResultFont() {
+        const len = resultEl.textContent.length;
+        let size;
+        if (len <= 6) size = 88;
+        else size = Math.max(28, Math.round(88 * Math.pow(6 / len, 1.15)));
+        const widthFactor = Math.min(1, window.innerWidth / 380);
+        const finalSize = Math.round(size * Math.max(0.7, widthFactor));
+        resultEl.style.fontSize = finalSize + 'px';
+      }
+
+      function renderResultWithDigitAnim(text, animateLast) {
+        resultEl.innerHTML = '';
+        if (!text) return;
+        if (!animateLast) { resultEl.textContent = text; return; }
+        const lastChar = text.slice(-1);
+        const rest = text.slice(0, -1);
+        if (rest) resultEl.appendChild(document.createTextNode(rest));
+        const span = document.createElement('span');
+        span.className = 'digit-new';
+        span.textContent = lastChar;
+        resultEl.appendChild(span);
+        setTimeout(() => {
+          if (resultEl.contains(span)) resultEl.textContent = resultEl.textContent;
+        }, 260);
+      }
+
+      function popResult() {
+        resultEl.classList.remove('pop');
+        void resultEl.offsetWidth;
+        resultEl.classList.add('pop');
+      }
+
+      function tickResult() {
+        resultEl.classList.remove('tick');
+        void resultEl.offsetWidth;
+        resultEl.classList.add('tick');
+      }
+
+      function updateDisplay(animate) {
+        const formatted = formatNumber(currentInput);
+        if (animate === 'digit') {
+          renderResultWithDigitAnim(formatted, true);
+          tickResult();
+        } else if (animate === 'pop') {
+          resultEl.textContent = formatted;
+          popResult();
+        } else if (animate === 'tick') {
+          resultEl.textContent = formatted;
+          tickResult();
+        } else {
+          resultEl.textContent = formatted;
+        }
+        expressionEl.textContent = lastExpression;
+        fitResultFont();
+      }
+
+      function inputDigit(d) {
+        if (currentInput === 'Ошибка') { currentInput = '0'; lastExpression = ''; }
+        if (shouldResetDisplay) { currentInput = d; shouldResetDisplay = false; }
+        else {
+          if (currentInput === '0' && d !== '.') currentInput = d;
+          else {
+            if (currentInput.replace('-', '').replace('.', '').length >= 12) return;
+            currentInput += d;
+          }
+        }
+        updateDisplay('digit');
+      }
+
+      function inputDot() {
+        if (currentInput === 'Ошибка') { currentInput = '0'; lastExpression = ''; }
+        if (shouldResetDisplay) { currentInput = '0.'; shouldResetDisplay = false; }
+        else if (!currentInput.includes('.')) currentInput += '.';
+        updateDisplay('digit');
+      }
+
+      function deleteLast() {
+        if (currentInput === 'Ошибка' || shouldResetDisplay) {
+          currentInput = '0'; shouldResetDisplay = false; updateDisplay('tick'); return;
+        }
+        if (currentInput.length > 1) {
+          currentInput = currentInput.slice(0, -1);
+          if (currentInput === '-' || currentInput === '') currentInput = '0';
+        } else currentInput = '0';
+        updateDisplay('tick');
+      }
+
+      function clearAll() {
+        currentInput = '0'; previousValue = null; operator = null;
+        shouldResetDisplay = false; lastExpression = '';
+        updateDisplay('pop');
+      }
+
+      function handlePercent() {
+        if (currentInput === 'Ошибка') return;
+        const cur = parseFloat(currentInput);
+        if (isNaN(cur)) return;
+        if (previousValue !== null && operator) {
+          const prev = parseFloat(previousValue);
+          let transformed;
+          if (operator === '+' || operator === '−') transformed = prev * (cur / 100);
+          else transformed = cur / 100;
+          currentInput = String(Math.round(transformed * 1e10) / 1e10);
+        } else {
+          currentInput = String(Math.round((cur / 100) * 1e10) / 1e10);
+        }
+        shouldResetDisplay = true;
+        updateDisplay('pop');
+      }
+
+      function compute(a, b, op) {
+        const x = parseFloat(a), y = parseFloat(b);
+        if (isNaN(x) || isNaN(y)) return 'Ошибка';
+        let r;
+        switch (op) {
+          case '+': r = x + y; break;
+          case '−': r = x - y; break;
+          case '×': r = x * y; break;
+          case '÷': if (y === 0) return 'Ошибка'; r = x / y; break;
+          case '^': r = Math.pow(x, y); break;
+          default: return 'Ошибка';
+        }
+        if (!isFinite(r)) return 'Ошибка';
+        r = Math.round(r * 1e10) / 1e10;
+        return String(r);
+      }
+
+      function handleOperator(op) {
+        if (currentInput === 'Ошибка') return;
+        if (previousValue !== null && operator && !shouldResetDisplay) {
+          const res = compute(previousValue, currentInput, operator);
+          if (res === 'Ошибка') {
+            currentInput = 'Ошибка'; previousValue = null; operator = null;
+            lastExpression = ''; shouldResetDisplay = true; updateDisplay('pop'); return;
+          }
+          previousValue = res; currentInput = res;
+        } else {
+          previousValue = currentInput;
+        }
+        operator = op; shouldResetDisplay = true;
+        lastExpression = `${formatNumber(previousValue)} ${op === '^' ? '^' : op}`;
+        updateDisplay('pop');
+      }
+
+      function handleEquals() {
+        if (currentInput === 'Ошибка' || previousValue === null || !operator) return;
+        const opDisplay = operator === '^' ? '^' : operator;
+        const expr = `${formatNumber(previousValue)} ${opDisplay} ${formatNumber(currentInput)}`;
+        const res = compute(previousValue, currentInput, operator);
+        history.push({ expr, res });
+        if (history.length > 50) history.shift();
+        saveHistory();
+        lastExpression = expr + ' =';
+        currentInput = res; previousValue = null; operator = null;
+        shouldResetDisplay = true;
+        updateDisplay('pop');
+      }
+
+      function handleSci(sci) {
+        if (currentInput === 'Ошибка' && sci !== 'π') { currentInput = '0'; lastExpression = ''; }
+        const cur = parseFloat(currentInput);
+        switch (sci) {
+          case '√':
+            if (isNaN(cur) || cur < 0) currentInput = 'Ошибка';
+            else currentInput = String(Math.round(Math.sqrt(cur) * 1e10) / 1e10);
+            shouldResetDisplay = true; lastExpression = `√(${formatNumber(String(cur))})`; updateDisplay('pop'); break;
+          case 'x²': {
+            if (isNaN(cur)) return;
+            currentInput = String(Math.round(cur * cur * 1e10) / 1e10);
+            shouldResetDisplay = true; lastExpression = `(${formatNumber(String(cur))})²`; updateDisplay('pop'); break;
+          }
+          case 'xʸ': handleOperator('^'); break;
+          case 'π':
+            currentInput = String(Math.PI); shouldResetDisplay = true; lastExpression = ''; updateDisplay('pop'); break;
+          case '(': lastExpression = lastExpression + ' ('; break;
+          case ')': lastExpression = lastExpression + ') '; break;
+          case 'sin': {
+            if (isNaN(cur)) return;
+            currentInput = String(Math.round(Math.sin(cur) * 1e10) / 1e10);
+            shouldResetDisplay = true; lastExpression = `sin(${formatNumber(String(cur))})`; updateDisplay('pop'); break;
+          }
+          case 'cos': {
+            if (isNaN(cur)) return;
+            currentInput = String(Math.round(Math.cos(cur) * 1e10) / 1e10);
+            shouldResetDisplay = true; lastExpression = `cos(${formatNumber(String(cur))})`; updateDisplay('pop'); break;
+          }
+          case 'log':
+            if (isNaN(cur) || cur <= 0) currentInput = 'Ошибка';
+            else currentInput = String(Math.round(Math.log10(cur) * 1e10) / 1e10);
+            shouldResetDisplay = true; lastExpression = `log(${formatNumber(String(cur))})`; updateDisplay('pop'); break;
+          case '1/x':
+            if (isNaN(cur) || cur === 0) currentInput = 'Ошибка';
+            else currentInput = String(Math.round((1 / cur) * 1e10) / 1e10);
+            shouldResetDisplay = true; lastExpression = `1/(${formatNumber(String(cur))})`; updateDisplay('pop'); break;
+        }
+      }
+
+      function createRipple(e, btn) {
+        const rect = btn.getBoundingClientRect();
+        const size = Math.max(rect.width, rect.height);
+        const x = (e.clientX || rect.left + rect.width / 2) - rect.left - size / 2;
+        const y = (e.clientY || rect.top + rect.height / 2) - rect.top - size / 2;
+        const r = document.createElement('span');
+        r.className = 'ripple';
+        r.style.width = r.style.height = size + 'px';
+        r.style.left = x + 'px';
+        r.style.top = y + 'px';
+        btn.appendChild(r);
+        setTimeout(() => r.remove(), 550);
+      }
+
+      keypad.addEventListener('click', (e) => {
+        const btn = e.target.closest('.key');
+        if (!btn) return;
+        createRipple(e, btn);
+        vibrate();
+        const { num, op, action } = btn.dataset;
+        if (num !== undefined) num === '.' ? inputDot() : inputDigit(num);
+        else if (op !== undefined) {
+          if (op === '%') handlePercent();
+          else handleOperator(op);
+        } else if (action === 'clear') clearAll();
+        else if (action === 'delete') deleteLast();
+        else if (action === 'equals') handleEquals();
+      });
+
+      sciPanel.addEventListener('click', (e) => {
+        const btn = e.target.closest('.sci-key');
+        if (!btn) return;
+        createRipple(e, btn);
+        vibrate();
+        handleSci(btn.dataset.sci);
+      });
+
+      sciToggleBtn.addEventListener('click', () => {
+        vibrate();
+        sciPanel.classList.toggle('open');
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (currentScreen !== 'calc') return;
+        const k = e.key;
+        if (k >= '0' && k <= '9') { e.preventDefault(); vibrate(); inputDigit(k); flash(`[data-num="${k}"]`); return; }
+        if (k === '.' || k === ',') { e.preventDefault(); vibrate(); inputDot(); flash('[data-num="."]'); return; }
+        const map = { '+': '+', '-': '−', '*': '×', '/': '÷', '%': '%' };
+        if (map[k]) {
+          e.preventDefault(); vibrate();
+          if (map[k] === '%') handlePercent();
+          else handleOperator(map[k]);
+          flash(`[data-op="${map[k]}"]`); return;
+        }
+        if (k === 'Enter' || k === '=') { e.preventDefault(); vibrate(); handleEquals(); flash('[data-action="equals"]'); return; }
+        if (k === 'Backspace') { e.preventDefault(); vibrate(); deleteLast(); flash('[data-action="delete"]'); return; }
+        if (k === 'Escape' || k === 'Delete') { e.preventDefault(); vibrate(); clearAll(); flash('[data-action="clear"]'); return; }
+      });
+
+      function flash(sel) {
+        const b = document.querySelector(sel);
+        if (!b) return;
+        b.classList.remove('pressed');
+        void b.offsetWidth;
+        b.classList.add('pressed');
+        setTimeout(() => b.classList.remove('pressed'), 180);
+      }
+
+      const historyBtn = document.getElementById('historyBtn');
+      const scrim = document.getElementById('scrim');
+      const bottomSheet = document.getElementById('bottomSheet');
+      const historyList = document.getElementById('historyList');
+      const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+
+      function loadHistory() {
+        try {
+          const raw = localStorage.getItem(HISTORY_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) history = parsed;
+          }
+        } catch (e) { history = []; }
+      }
+
+      function saveHistory() {
+        try { localStorage.setItem(HISTORY_KEY, JSON.stringify(history)); } catch (e) {}
+      }
+
+      function renderHistory() {
+        historyList.innerHTML = '';
+        if (!history.length) {
+          const li = document.createElement('li');
+          li.className = 'sheet-empty';
+          li.textContent = 'Вычислений пока нет';
+          historyList.appendChild(li);
+          clearHistoryBtn.disabled = true;
+          return;
+        }
+        clearHistoryBtn.disabled = false;
+        for (let i = history.length - 1; i >= 0; i--) {
+          const item = history[i];
+          const li = document.createElement('li');
+          li.className = 'sheet-item';
+          const order = history.length - 1 - i;
+          li.style.animationDelay = Math.min(order * 25, 200) + 'ms';
+
+          const exprDiv = document.createElement('div');
+          exprDiv.className = 'sheet-item-expr';
+          exprDiv.textContent = item.expr;
+
+          const resDiv = document.createElement('div');
+          resDiv.className = 'sheet-item-result';
+          resDiv.textContent = '= ' + formatNumber(item.res);
+
+          li.appendChild(exprDiv);
+          li.appendChild(resDiv);
+
+          li.addEventListener('click', () => {
+            vibrate();
+            currentInput = String(item.res);
+            shouldResetDisplay = true;
+            updateDisplay('pop');
+            closeSheet();
+          });
+
+          historyList.appendChild(li);
+        }
+      }
+
+      function openSheet() {
+        renderHistory();
+        scrim.classList.add('visible');
+        bottomSheet.classList.add('open');
+        bottomSheet.setAttribute('aria-hidden', 'false');
+      }
+
+      function closeSheet() {
+        scrim.classList.remove('visible');
+        bottomSheet.classList.remove('open');
+        bottomSheet.setAttribute('aria-hidden', 'true');
+      }
+
+      historyBtn.addEventListener('click', () => { vibrate(); openSheet(); });
+      scrim.addEventListener('click', closeSheet);
+      clearHistoryBtn.addEventListener('click', () => {
+        vibrate();
+        history = [];
+        saveHistory();
+        renderHistory();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && bottomSheet.classList.contains('open')) closeSheet();
+      });
+
+      // ============================================================
+      // КОНВЕРТЕР ВЕЛИЧИН
+      // ============================================================
+      const CONV_UNITS = {
+        mass: [
+          { id: 'g', label: 'г', factor: 1 },
+          { id: 'kg', label: 'кг', factor: 1000 },
+          { id: 't', label: 'т', factor: 1000000 },
+          { id: 'lb', label: 'фунты', factor: 453.59237 }
+        ],
+        length: [
+          { id: 'mm', label: 'мм', factor: 0.001 },
+          { id: 'cm', label: 'см', factor: 0.01 },
+          { id: 'm', label: 'м', factor: 1 },
+          { id: 'km', label: 'км', factor: 1000 }
+        ],
+        data: [
+          { id: 'b', label: 'Б', factor: 1 },
+          { id: 'kb', label: 'КБ', factor: 1024 },
+          { id: 'mb', label: 'МБ', factor: 1024 * 1024 },
+          { id: 'gb', label: 'ГБ', factor: 1024 * 1024 * 1024 }
+        ],
+        speed: [
+          { id: 'ms', label: 'м/с', factor: 1 },
+          { id: 'kmh', label: 'км/ч', factor: 1 / 3.6 },
+          { id: 'mbs', label: 'Мбит/с', factor: 1000000 }
+        ]
+      };
+
+      let convCat = 'mass';
+      const convCatsEl = document.getElementById('convCats');
+      const convFrom = document.getElementById('convFrom');
+      const convTo = document.getElementById('convTo');
+      const convFromUnit = document.getElementById('convFromUnit');
+      const convToUnit = document.getElementById('convToUnit');
+      const convResult = document.getElementById
